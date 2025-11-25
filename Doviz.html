@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TL'nin Döviz Kurundaki Değeri</title>
+<style>
+body {
+font-family: Arial, sans-serif;
+background: #f5f5f5;
+padding: 20px;
+}
+
+h1 {
+color: rgb(69, 127, 130);
+text-align: center;
+}
+
+#kurtablosu {
+text-align: center;
+margin-top: 30px;
+font-size: 20px;
+color: #222;
+}
+
+select, input {
+font-size: 18px;
+padding: 6px 10px;
+border-radius: 8px;
+border: 1px solid #ccc;
+margin: 10px;
+}
+
+.rate {
+margin: 10px 0;
+font-size: 22px;
+}
+
+#guncellemezamani {
+margin-top: 10px;
+font-style: italic;
+color: gray;
+}
+
+footer {
+color: white;
+background: rgb(69, 127, 130);
+border-radius: 15px;
+box-shadow: 0 4px 12px rgba(0, 0, 0, 0.643);
+padding: 5px;
+margin-top: 50px;
+text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+  <div id="kurtablosu">
+    <h1>TL için Döviz Hesaplama</h1>
+    <input type="number" id="amountInput" placeholder="Miktar gir (örn. 50)" value="1" min="0" />
+    <select id="currencySelect">
+    <option value="USD">Amerikan Doları (USD)</option>
+    <option value="EUR">Euro (EUR)</option>
+    <option value="GBP">İngiliz Sterlini (GBP)</option>
+    <option value="CHF">İsviçre Frangı (CHF)</option>
+    <option value="JPY">Japon Yeni (JPY)</option>
+    </select>
+    <div id="rates">Yükleniyor...</div>
+    <div id="guncellemezamani"></div>
+  </div>
+
+  <footer>
+    <p>©2025 Türkiye Döviz Kurları. Tüm hakları saklıdır.</p>
+    <p>Veriler bilgilendirme amaçlıdır. Yatırım tavsiyesi değildir.</p>
+  </footer>
+
+  <script>
+    let selectedCurrency = "USD";
+    let amount = 1;
+    let currentRate = null;
+
+    const amountInput = document.getElementById("amountInput");
+    const currencySelect = document.getElementById("currencySelect");
+    const ratesDiv = document.getElementById("rates");
+
+    amountInput.addEventListener("input", () => {
+    amount = parseFloat(amountInput.value) || 0;
+    updateDisplay();
+    });
+
+    currencySelect.addEventListener("change", () => {
+    selectedCurrency = currencySelect.value;
+    fetchRate();
+    });
+
+    function fetchRate() {
+    ratesDiv.textContent = "Yükleniyor...";
+
+    fetch(`https://api.frankfurter.app/latest?from=${selectedCurrency}&to=TRY`)
+    .then(response => response.json())
+    .then(data => {
+    currentRate = data.rates.TRY;
+    updateDisplay();
+    })
+    .catch(() => {
+    ratesDiv.textContent = "Veriler alınamadı.";
+    });
+
+    const now = new Date();
+    const formatted = now.toLocaleString("tr-TR");
+    document.getElementById("guncellemezamani").textContent = `Güncelleme: ${formatted}`;
+    }
+
+    function updateDisplay() {
+    if (currentRate !== null) {
+    const result = (amount * currentRate).toFixed(4);
+    ratesDiv.textContent = `${amount} ${selectedCurrency} = ${result} TL`;
+      }
+    }
+
+    fetchRate();
+    setInterval(fetchRate, 5000); // 5 saniyede bir kur güncelle
+  </script>
+
+</body>
+
+</html>
